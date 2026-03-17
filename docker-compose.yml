@@ -1,0 +1,40 @@
+version: "3.9"
+#gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3
+
+services:
+
+  web:
+    build: .
+    container_name: examtest_web
+    command: >
+      sh -c "
+      python manage.py runserver 0.0.0.0:8000
+      "
+    environment:  
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend:/app/backend
+      - static_volume:/app/backend/static
+      - media_volume:/app/backend/media
+    ports:
+      - "8217:8000"
+    depends_on:
+      - db
+    env_file:
+      - .env
+
+  db:
+    image: postgres:15
+    container_name: examtest_db
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    ports:
+      - "5452:5432"
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
