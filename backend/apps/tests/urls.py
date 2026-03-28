@@ -3,7 +3,12 @@ from .views import (
     ScienceListView, 
     DepartmentListView, 
     TestListView, 
-    TestDetailView
+    TestDetailView,
+    StartTestView,
+    SubmitAnswerView,
+    FinishTestView,
+    ResultListView,
+    CalculateResultView
 )
 
 urlpatterns = [
@@ -13,5 +18,13 @@ urlpatterns = [
     
     # Tests
     path('tests/', TestListView.as_view(), name='test-list'),
+    path('tests/<slug:slug>/start/', StartTestView.as_view()),
+    path('tests/answer/', SubmitAnswerView.as_view()),
+    path('tests/<int:user_test_id>/finish/', FinishTestView.as_view()),
+
+    # 🔥 yangi
+    path('tests/<int:test_id>/calculate/', CalculateResultView.as_view()),
+
+    path('results/', ResultListView.as_view()),
     path('tests/<slug:slug>/', TestDetailView.as_view(), name='test-detail'),
 ]

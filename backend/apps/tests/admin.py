@@ -1,92 +1,88 @@
 from django.contrib import admin
-from django.utils.html import format_html
-from .models import Science, Department, Question, Option, Test, TestConfig
+from .models import (
+    Science, Department, Question, Option,
+    Test, TestConfig, UserTest, UserAnswer, Result
+)
 
-# --- Inlines ---
-
+# 🔹 Inline Option (Question ichida ko‘rsatish uchun)
 class OptionInline(admin.TabularInline):
     model = Option
-    extra = 4  # Standart 4 ta variant chiqaradi
-    max_num = 6
-    min_num = 2
-
-class DepartmentInline(admin.TabularInline):
-    model = Department
-    extra = 1
-    prepopulated_fields = {"slug": ("title",)}
-
-class TestConfigInline(admin.TabularInline):
-    model = TestConfig
-    extra = 1
-    # Science tanlanganda faqat unga tegishli departmentlar chiqishi uchun 
-    # odatda autocomplete yoki uchinchi tomon kutubxonalari kerak, 
-    # lekin standartda ham buni saqlaymiz.
-    autocomplete_fields = ['science', 'department']
-
-# --- ModelAdmin Classes ---
-
-@admin.register(Science)
-class ScienceAdmin(admin.ModelAdmin):
-    list_display = ('title', 'slug', 'department_count', 'created_at')
-    search_fields = ('title',)
-    prepopulated_fields = {"slug": ("title",)}
-    inlines = [DepartmentInline]
-
-    def department_count(self, obj):
-        return obj.departments.count()
-    department_count.short_description = "Bo'limlar soni"
+    extra = 2
 
 
-@admin.register(Department)
-class DepartmentAdmin(admin.ModelAdmin):
-    list_display = ('title', 'science', 'question_count', 'slug')
-    list_filter = ('science',)
-    search_fields = ('title', 'science__title')
-    prepopulated_fields = {"slug": ("title",)}
-    autocomplete_fields = ['science']
-
-    def question_count(self, obj):
-        return obj.questions.count()
-    question_count.short_description = "Savollar soni"
-
-
+# 🔹 Question Admin
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ('short_text', 'department', 'option_count')
-    list_filter = ('department__science', 'department')
+    list_display = ('id', 'department', 'short_text')
+    list_filter = ('department',)
     search_fields = ('text',)
     inlines = [OptionInline]
-    autocomplete_fields = ['department']
 
     def short_text(self, obj):
-        return format_html(f'<span title="{obj.text}">{obj.text[:70]}...</span>')
-    short_text.short_description = "Savol matni"
-
-    def option_count(self, obj):
-        return obj.options.count()
-    option_count.short_description = "Variantlar"
+        return obj.text[:50]
 
 
-@admin.register(Test)
-class TestAdmin(admin.ModelAdmin):
-    list_display = ('title', 'price', 'config_summary', 'total_questions', 'created_at')
+# 🔹 Science
+@admin.register(Science)
+class ScienceAdmin(admin.ModelAdmin):
+    prepopulated_fields = {'slug': ('title',)}
     search_fields = ('title',)
-    prepopulated_fields = {"slug": ("title",)}
-    inlines = [TestConfigInline]
-    # filter_horizontal savollarni many-to-many tanlashni osonlashtiradi
-    filter_horizontal = ('questions',) 
-
-    def total_questions(self, obj):
-        return obj.questions.count()
-    total_questions.short_description = "Jami savollar"
-
-    def config_summary(self, obj):
-        configs = obj.configs.all()
-        return ", ".join([f"{c.department.title} ({c.question_count}ta)" for c in configs])
-    config_summary.short_description = "Tuzilishi"
 
 
+# 🔹 Department
+@admin.register(Department)
+class DepartmentAdmin(admin.ModelAdmin):
+    list_display = ('title', 'science')
+    list_filter = ('science',)
+    prepopulated_fields = {'slug': ('title',)}
+    search_fields = ('title',)
+
+
+# 🔹 Option
+@admin.register(Option)
+class OptionAdmin(admin.ModelAdmin):
+    list_display = ('id', 'question', 'is_true')
+    list_filter = ('is_true',)
+    search_fields = ('text',)
+
+
+# 🔹 TestConfig
 @admin.register(TestConfig)
 class TestConfigAdmin(admin.ModelAdmin):
     list_display = ('test', 'science', 'department', 'question_count')
-    autocomplete_fields = ['test', 'science', 'department']
+    list_filter = ('science', 'department')
+
+
+# 🔹 Test
+@admin.register(Test)
+class TestAdmin(admin.ModelAdmin):
+    list_display = ('title', 'price', 'start_time', 'end_time', 'duration', 'results_calculated')
+    list_filter = ('results_calculated',)
+    search_fields = ('title',)
+    filter_horizontal = ('questions',)
+    prepopulated_fields = {'slug': ('title',)}
+
+
+# 🔹 UserTest
+@admin.register(UserTest)
+class UserTestAdmin(admin.ModelAdmin):
+    list_display = ('user', 'test', 'started_at', 'finished_at')
+    list_filter = ('test', 'started_at')
+    search_fields = ('user__username',)
+
+
+# 🔹 UserAnswer
+@admin.register(UserAnswer)
+class UserAnswerAdmin(admin.ModelAdmin):
+    list_display = ('user_test', 'question', 'selected_option', 'is_correct_display')
+    list_filter = ('selected_option',)
+
+    def is_correct_display(self, obj):
+        return obj.is_correct()
+    is_correct_display.boolean = True
+
+
+# 🔹 Result
+@admin.register(Result)
+class ResultAdmin(admin.ModelAdmin):
+    list_display = ('user_test', 'total_questions', 'correct_answers', 'score', 'created_at')

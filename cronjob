@@ -1,0 +1,3 @@
+PATH=/usr/local/bin:/usr/bin:/bin
+
+* * * * * root export $(grep -v '^#' /app/.env | xargs) && python /app/backend/manage.py calculate_rasch >> /var/log/cron.log 2>&1

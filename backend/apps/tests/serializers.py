@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Science, Department, Question, Option, Test
+from .models import Science, Department, Question, Option, Test, Result
 
 class OptionSerializer(serializers.ModelSerializer):
     class Meta:
@@ -29,14 +29,34 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 class TestListSerializer(serializers.ModelSerializer):
     """Testlar ro'yxatini ko'rish uchun (savollarsiz, yengilroq variant)"""
+    is_available_now = serializers.SerializerMethodField()
+    def get_is_available_now(self, obj):
+        return obj.is_available_now()
+
     class Meta:
         model = Test
-        fields = ['slug', 'title', 'price', 'created_at']
+        fields = ['slug', 'title', 'price', 'created_at', 'duration', 'start_time', 'end_time', 'is_available_now']
 
 class TestDetailSerializer(serializers.ModelSerializer):
-    """Bitta testni barcha savollari bilan ko'rish uchun"""
     questions = QuestionSerializer(many=True, read_only=True)
+    is_available_now = serializers.SerializerMethodField()
+
+    def get_is_available_now(self, obj):
+        return obj.is_available_now()
 
     class Meta:
         model = Test
-        fields = ['uuid', 'slug', 'title', 'price', 'questions']
+        fields = ['uuid', 'slug', 'title', 'price', 'questions', 
+                  'duration', 'created_at', 'start_time', 'end_time', 'is_available_now']
+class SubmitAnswerSerializer(serializers.Serializer):
+    user_test = serializers.IntegerField()
+    question = serializers.IntegerField()
+    option = serializers.IntegerField()
+
+
+class ResultSerializer(serializers.ModelSerializer):
+    test = serializers.CharField(source='user_test.test.title')
+
+    class Meta:
+        model = Result
+        fields = ['id', 'test', 'total_questions', 'correct_answers', 'score', 'created_at']

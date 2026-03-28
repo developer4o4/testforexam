@@ -12,6 +12,7 @@ services:
       "
     environment:  
       - PYTHONUNBUFFERED=1
+      - TZ=Asia/Tashkent
     volumes:
       - ./backend:/app/backend
       - static_volume:/app/backend/static
@@ -22,7 +23,22 @@ services:
       - db
     env_file:
       - .env
-
+  cron:
+    build:
+      context: .
+      dockerfile: Dockerfile.cron
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_DB=exam_db
+      - POSTGRES_USER=dev
+      - POSTGRES_PASSWORD=dev12
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+    volumes:
+      - .:/app
+    depends_on:
+      - db
   db:
     image: postgres:15
     container_name: examtest_db

@@ -30,7 +30,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     "rest_framework_simplejwt.token_blacklist",
     "apps.users",
-    "apps.tests"
+    "apps.tests",
+    "apps.payments"
 ]
 
 MIDDLEWARE = [
@@ -96,6 +97,12 @@ DATABASES = {
     }
 }
 
+PAYME = {
+    "MERCHANT_ID": "663608c59eac5ca722b5e7c1",
+    "SECRET_KEY": "M6ftb#A7pTQ9dsnaPWmFCofiF#bk4EwZaG#p",
+    "CHECKOUT_URL": "https://checkout.test.paycom.uz"
+}
+
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
@@ -120,7 +127,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tashkent'
 
 USE_I18N = True
 
